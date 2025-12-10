@@ -1,0 +1,165 @@
+{
+  "kind": "collectionType",
+  "collectionName": "claims",
+  "info": {
+    "singularName": "claim",
+    "pluralName": "claims",
+    "displayName": "Claim",
+    "description": "Insurance claims management"
+  },
+  "options": {
+    "draftAndPublish": false,
+    "comment": ""
+  },
+  "pluginOptions": {},
+  "attributes": {
+    "claim_number": {
+      "type": "string",
+      "required": true,
+      "unique": true,
+      "maxLength": 50
+    },
+    "policy_id": {
+      "type": "string",
+      "required": true
+    },
+    "member_id": {
+      "type": "string",
+      "required": true
+    },
+    "customer_id": {
+      "type": "string",
+      "required": true
+    },
+    "provider_id": {
+      "type": "string",
+      "required": true
+    },
+    "submitted_by": {
+      "type": "enumeration",
+      "enum": ["customer", "provider", "agent"],
+      "required": true
+    },
+    "claim_type": {
+      "type": "enumeration",
+      "enum": ["inpatient", "outpatient", "dental", "vision", "maternity", "accident", "emergency"],
+      "required": true
+    },
+    "incident_date": {
+      "type": "date",
+      "required": true
+    },
+    "incident_description": {
+      "type": "text"
+    },
+    "service_date_start": {
+      "type": "date",
+      "required": true
+    },
+    "service_date_end": {
+      "type": "date"
+    },
+    "currency": {
+      "type": "enumeration",
+      "enum": ["UGX", "KES", "USD", "EUR", "GBP"],
+      "default": "UGX",
+      "required": true
+    },
+    "claim_status": {
+      "type": "enumeration",
+      "enum": ["submitted", "pending review", "approved", "rejected", "paid", "on-hold", "cancelled"],
+      "default": "submitted",
+      "required": true
+    },
+    "priority_level": {
+      "type": "enumeration",
+      "enum": ["low", "normal", "high", "urgent"],
+      "default": "normal"
+    },
+    "total_claimed_amount": {
+      "type": "decimal",
+      "required": true,
+      "min": 0
+    },
+    "eligible_amount": {
+      "type": "decimal",
+      "min": 0
+    },
+    "co_payment_amount": {
+      "type": "decimal",
+      "default": 0,
+      "min": 0
+    },
+    "deductible_amount": {
+      "type": "decimal",
+      "default": 0,
+      "min": 0
+    },
+    "amount_approved": {
+      "type": "decimal",
+      "min": 0
+    },
+    "amount_paid": {
+      "type": "decimal",
+      "min": 0
+    },
+    "payment_date": {
+      "type": "date"
+    },
+    "diagnosis_codes": {
+      "type": "json",
+      "description": "Array of ICD-10 diagnosis codes"
+    },
+    "procedure_codes": {
+      "type": "json",
+      "description": "Array of CPT or internal procedure codes"
+    },
+    "doctor_notes": {
+      "type": "text"
+    },
+    "treatment_type": {
+      "type": "string"
+    },
+    "documents": {
+      "type": "json",
+      "description": "Array of claim documents with type, path, and upload info"
+    },
+    "benefit_limit_before": {
+      "type": "decimal",
+      "min": 0
+    },
+    "benefit_limit_after": {
+      "type": "decimal",
+      "min": 0
+    },
+    "remaining_limit": {
+      "type": "decimal",
+      "min": 0
+    },
+    "is_pre_authorized": {
+      "type": "boolean",
+      "default": false
+    },
+    "pre_authorization_code": {
+      "type": "string"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "reviewed_at": {
+      "type": "datetime"
+    },
+    "approved_by": {
+      "type": "string"
+    },
+    "approved_at": {
+      "type": "datetime"
+    },
+    "rejected_by": {
+      "type": "string"
+    },
+    "rejection_reason": {
+      "type": "text"
+    }
+  }
+}

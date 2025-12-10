@@ -1,0 +1,650 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Claims API",
+    "version": "1.0.0",
+    "description": "Insurance claims management API for YoCover platform"
+  },
+  "paths": {
+    "/api/claims": {
+      "get": {
+        "summary": "Get all claims",
+        "description": "Retrieve a list of all claims with optional filtering",
+        "tags": ["Claims"],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by claim status",
+            "schema": {
+              "type": "string",
+              "enum": ["submitted", "pending review", "approved", "rejected", "paid", "on-hold", "cancelled"]
+            }
+          },
+          {
+            "name": "claim_type",
+            "in": "query",
+            "description": "Filter by claim type",
+            "schema": {
+              "type": "string",
+              "enum": ["inpatient", "outpatient", "dental", "vision", "maternity", "accident", "emergency"]
+            }
+          },
+          {
+            "name": "policy_id",
+            "in": "query",
+            "description": "Filter by policy ID",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Claim"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Pagination"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Create a new claim",
+        "description": "Submit a new insurance claim",
+        "tags": ["Claims"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Claim created successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Claim"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/claims/stats": {
+      "get": {
+        "summary": "Get claim statistics",
+        "description": "Retrieve statistical information about claims",
+        "tags": ["Claims"],
+        "responses": {
+          "200": {
+            "description": "Statistics retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ClaimStats"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/claims/{id}": {
+      "get": {
+        "summary": "Get claim by ID",
+        "description": "Retrieve detailed information about a specific claim",
+        "tags": ["Claims"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The unique claim ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Claim"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Claim not found"
+          }
+        }
+      },
+      "put": {
+        "summary": "Update a claim",
+        "description": "Update an existing claim's information",
+        "tags": ["Claims"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The unique claim ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ClaimUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Claim updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Claim"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Claim not found"
+          }
+        }
+      },
+      "delete": {
+        "summary": "Delete a claim",
+        "description": "Delete a claim from the system",
+        "tags": ["Claims"],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "The unique claim ID",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Claim deleted successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Claim"
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Claim not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Claim": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "description": "Unique identifier"
+          },
+          "claim_number": {
+            "type": "string",
+            "description": "Unique formatted claim identifier (CLM-YYYY-NNNNNN)"
+          },
+          "policy_id": {
+            "type": "string",
+            "description": "Reference to customer's insurance policy"
+          },
+          "member_id": {
+            "type": "string",
+            "description": "Reference to policy member"
+          },
+          "customer_id": {
+            "type": "string",
+            "description": "Reference to customer"
+          },
+          "provider_id": {
+            "type": "string",
+            "description": "Reference to healthcare provider"
+          },
+          "submitted_by": {
+            "type": "string",
+            "enum": ["customer", "provider", "agent"],
+            "description": "Who submitted the claim"
+          },
+          "claim_type": {
+            "type": "string",
+            "enum": ["inpatient", "outpatient", "dental", "vision", "maternity", "accident", "emergency"],
+            "description": "Type of claim"
+          },
+          "incident_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date when incident occurred"
+          },
+          "incident_description": {
+            "type": "string",
+            "description": "Description of the incident"
+          },
+          "service_date_start": {
+            "type": "string",
+            "format": "date",
+            "description": "Start date of service"
+          },
+          "service_date_end": {
+            "type": "string",
+            "format": "date",
+            "description": "End date of service"
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["UGX", "KES", "USD", "EUR", "GBP"],
+            "description": "Currency code"
+          },
+          "claim_status": {
+            "type": "string",
+            "enum": ["submitted", "pending review", "approved", "rejected", "paid", "on-hold", "cancelled"],
+            "description": "Current status"
+          },
+          "priority_level": {
+            "type": "string",
+            "enum": ["low", "normal", "high", "urgent"],
+            "description": "Priority level"
+          },
+          "total_claimed_amount": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Total amount claimed"
+          },
+          "eligible_amount": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Amount eligible after benefit rules"
+          },
+          "co_payment_amount": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Customer co-payment amount"
+          },
+          "deductible_amount": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Deductible amount"
+          },
+          "amount_approved": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Amount approved for payment"
+          },
+          "amount_paid": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Amount actually paid"
+          },
+          "payment_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Date payment was made"
+          },
+          "diagnosis_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of ICD-10 diagnosis codes"
+          },
+          "procedure_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Array of CPT or internal procedure codes"
+          },
+          "doctor_notes": {
+            "type": "string",
+            "description": "Notes from healthcare provider"
+          },
+          "treatment_type": {
+            "type": "string",
+            "description": "Type of treatment provided"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Document"
+            },
+            "description": "Array of claim documents"
+          },
+          "benefit_limit_before": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Benefit limit before this claim"
+          },
+          "benefit_limit_after": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Benefit limit after this claim"
+          },
+          "remaining_limit": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Remaining benefit limit"
+          },
+          "is_pre_authorized": {
+            "type": "boolean",
+            "description": "Whether claim was pre-authorized"
+          },
+          "pre_authorization_code": {
+            "type": "string",
+            "description": "Pre-authorization reference code"
+          },
+          "reviewed_by": {
+            "type": "string",
+            "description": "Email/ID of reviewer"
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When claim was reviewed"
+          },
+          "approved_by": {
+            "type": "string",
+            "description": "Email/ID of approver"
+          },
+          "approved_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When claim was approved"
+          },
+          "rejected_by": {
+            "type": "string",
+            "description": "Email/ID of rejector"
+          },
+          "rejection_reason": {
+            "type": "string",
+            "description": "Reason for rejection"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Record creation timestamp"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Record last update timestamp"
+          }
+        }
+      },
+      "ClaimInput": {
+        "type": "object",
+        "required": [
+          "policy_id",
+          "member_id",
+          "customer_id",
+          "provider_id",
+          "submitted_by",
+          "claim_type",
+          "incident_date",
+          "service_date_start",
+          "currency",
+          "total_claimed_amount"
+        ],
+        "properties": {
+          "policy_id": {
+            "type": "string"
+          },
+          "member_id": {
+            "type": "string"
+          },
+          "customer_id": {
+            "type": "string"
+          },
+          "provider_id": {
+            "type": "string"
+          },
+          "submitted_by": {
+            "type": "string",
+            "enum": ["customer", "provider", "agent"]
+          },
+          "claim_type": {
+            "type": "string",
+            "enum": ["inpatient", "outpatient", "dental", "vision", "maternity", "accident", "emergency"]
+          },
+          "incident_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "incident_description": {
+            "type": "string"
+          },
+          "service_date_start": {
+            "type": "string",
+            "format": "date"
+          },
+          "service_date_end": {
+            "type": "string",
+            "format": "date"
+          },
+          "currency": {
+            "type": "string",
+            "enum": ["UGX", "KES", "USD", "EUR", "GBP"]
+          },
+          "total_claimed_amount": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "diagnosis_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "procedure_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "doctor_notes": {
+            "type": "string"
+          },
+          "treatment_type": {
+            "type": "string"
+          },
+          "is_pre_authorized": {
+            "type": "boolean"
+          },
+          "pre_authorization_code": {
+            "type": "string"
+          }
+        }
+      },
+      "ClaimUpdate": {
+        "type": "object",
+        "properties": {
+          "claim_status": {
+            "type": "string",
+            "enum": ["submitted", "pending review", "approved", "rejected", "paid", "on-hold", "cancelled"]
+          },
+          "amount_approved": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "approved_by": {
+            "type": "string"
+          },
+          "rejected_by": {
+            "type": "string"
+          },
+          "rejection_reason": {
+            "type": "string"
+          },
+          "amount_paid": {
+            "type": "number",
+            "format": "decimal"
+          },
+          "payment_date": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "Document": {
+        "type": "object",
+        "properties": {
+          "claim_id": {
+            "type": "integer",
+            "description": "Reference to parent claim"
+          },
+          "document_type": {
+            "type": "string",
+            "enum": ["invoice", "receipt", "medical report", "referral", "claim form"],
+            "description": "Type of document"
+          },
+          "file_path": {
+            "type": "string",
+            "description": "Path or URL to document file"
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Upload timestamp"
+          }
+        }
+      },
+      "ClaimStats": {
+        "type": "object",
+        "properties": {
+          "total_claims": {
+            "type": "integer",
+            "description": "Total number of claims"
+          },
+          "by_status": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Count of claims by status"
+          },
+          "by_type": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "description": "Count of claims by type"
+          },
+          "total_claimed": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Total amount claimed"
+          },
+          "total_approved": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Total amount approved"
+          },
+          "total_paid": {
+            "type": "number",
+            "format": "decimal",
+            "description": "Total amount paid"
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "properties": {
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "page": {
+                "type": "integer"
+              },
+              "pageSize": {
+                "type": "integer"
+              },
+              "pageCount": {
+                "type": "integer"
+              },
+              "total": {
+                "type": "integer"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
