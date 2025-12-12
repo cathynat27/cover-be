@@ -26,6 +26,15 @@ module.exports = {
     },
     {
       method: 'GET',
+      path: '/claims/:id/download',
+      handler: 'claims.downloadClaimPDF',
+      config: {
+        policies: [],
+        middlewares: [],
+      },
+    },
+    {
+      method: 'GET',
       path: '/claims/:id',
       handler: 'claims.findOne',
       config: {
