@@ -373,6 +373,165 @@ export interface AdminUser extends Struct.CollectionTypeSchema {
   };
 }
 
+export interface ApiClaimsClaim extends Struct.CollectionTypeSchema {
+  collectionName: 'claims';
+  info: {
+    description: 'Insurance claims management';
+    displayName: 'Claim';
+    pluralName: 'claims';
+    singularName: 'claim';
+  };
+  options: {
+    comment: '';
+    draftAndPublish: false;
+  };
+  attributes: {
+    amount_approved: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    amount_paid: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    approved_at: Schema.Attribute.DateTime;
+    approved_by: Schema.Attribute.String;
+    benefit_limit_after: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    benefit_limit_before: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    claim_number: Schema.Attribute.String &
+      Schema.Attribute.Required &
+      Schema.Attribute.Unique &
+      Schema.Attribute.SetMinMaxLength<{
+        maxLength: 50;
+      }>;
+    claim_status: Schema.Attribute.Enumeration<
+      [
+        'submitted',
+        'pending review',
+        'approved',
+        'rejected',
+        'paid',
+        'on-hold',
+        'cancelled',
+      ]
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'submitted'>;
+    claim_type: Schema.Attribute.Enumeration<
+      [
+        'inpatient',
+        'outpatient',
+        'dental',
+        'vision',
+        'maternity',
+        'accident',
+        'emergency',
+      ]
+    > &
+      Schema.Attribute.Required;
+    co_payment_amount: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<0>;
+    createdAt: Schema.Attribute.DateTime;
+    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+    currency: Schema.Attribute.Enumeration<
+      ['UGX', 'KES', 'USD', 'EUR', 'GBP']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'UGX'>;
+    customer_id: Schema.Attribute.String & Schema.Attribute.Required;
+    deductible_amount: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      > &
+      Schema.Attribute.DefaultTo<0>;
+    diagnosis_codes: Schema.Attribute.JSON;
+    doctor_notes: Schema.Attribute.Text;
+    documents: Schema.Attribute.JSON;
+    eligible_amount: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    incident_date: Schema.Attribute.Date & Schema.Attribute.Required;
+    incident_description: Schema.Attribute.Text;
+    is_pre_authorized: Schema.Attribute.Boolean &
+      Schema.Attribute.DefaultTo<false>;
+    locale: Schema.Attribute.String & Schema.Attribute.Private;
+    localizations: Schema.Attribute.Relation<'oneToMany', 'api::claims.claim'> &
+      Schema.Attribute.Private;
+    member_id: Schema.Attribute.String & Schema.Attribute.Required;
+    payment_date: Schema.Attribute.Date;
+    policy_id: Schema.Attribute.String & Schema.Attribute.Required;
+    pre_authorization_code: Schema.Attribute.String;
+    priority_level: Schema.Attribute.Enumeration<
+      ['low', 'normal', 'high', 'urgent']
+    > &
+      Schema.Attribute.DefaultTo<'normal'>;
+    procedure_codes: Schema.Attribute.JSON;
+    provider_id: Schema.Attribute.String & Schema.Attribute.Required;
+    publishedAt: Schema.Attribute.DateTime;
+    rejected_by: Schema.Attribute.String;
+    rejection_reason: Schema.Attribute.Text;
+    remaining_limit: Schema.Attribute.Decimal &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    reviewed_at: Schema.Attribute.DateTime;
+    reviewed_by: Schema.Attribute.String;
+    service_date_end: Schema.Attribute.Date;
+    service_date_start: Schema.Attribute.Date & Schema.Attribute.Required;
+    submitted_by: Schema.Attribute.Enumeration<
+      ['customer', 'provider', 'agent']
+    > &
+      Schema.Attribute.Required;
+    total_claimed_amount: Schema.Attribute.Decimal &
+      Schema.Attribute.Required &
+      Schema.Attribute.SetMinMax<
+        {
+          min: 0;
+        },
+        number
+      >;
+    treatment_type: Schema.Attribute.String;
+    updatedAt: Schema.Attribute.DateTime;
+    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
+      Schema.Attribute.Private;
+  };
+}
+
 export interface PluginContentReleasesRelease
   extends Struct.CollectionTypeSchema {
   collectionName: 'strapi_releases';
@@ -885,6 +1044,7 @@ declare module '@strapi/strapi' {
       'admin::transfer-token': AdminTransferToken;
       'admin::transfer-token-permission': AdminTransferTokenPermission;
       'admin::user': AdminUser;
+      'api::claims.claim': ApiClaimsClaim;
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::i18n.locale': PluginI18NLocale;
